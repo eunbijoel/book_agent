@@ -1,3 +1,5 @@
+[한국어](README.md) | [English](README_EN.md)
+
 # Book Writing Agent
 
 여러개의 AI 에이전트 서로 협력해서 책 한 권을 자동으로 써주는 시스템입니다.  
