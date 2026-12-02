@@ -48,14 +48,19 @@ updateInputMode();
 const providerSelect = document.getElementById('provider-select');
 const modelSelect = document.getElementById('model-select');
 
+const DEFAULT_MODEL = 'gemma4:31b';
+
 function updateModels() {
     const provider = providerSelect.value;
     const models = providerModels[provider] || [];
-    modelSelect.innerHTML = models.map(m =>
-        `<option value="${m}">${m}</option>`
-    ).join('');
+    modelSelect.innerHTML = models.map(m => {
+        const selected = m === DEFAULT_MODEL ? ' selected' : '';
+        return `<option value="${m}"${selected}>${m}</option>`;
+    }).join('');
     if (!models.length && provider === 'ollama') {
-        modelSelect.innerHTML = '<option value="">Ollama 서버 확인 필요</option>';
+        modelSelect.innerHTML = `<option value="${DEFAULT_MODEL}">${DEFAULT_MODEL}</option>`;
+    } else if (models.includes(DEFAULT_MODEL)) {
+        modelSelect.value = DEFAULT_MODEL;
     }
 }
 

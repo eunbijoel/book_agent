@@ -14,7 +14,7 @@ templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates"
 
 
 PROVIDER_MODELS = {
-    "ollama": [],
+    "ollama": [ollama.DEFAULT_MODEL],
     "gemini": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
     "claude": ["claude-haiku-4-5", "claude-sonnet-4-6"],
     "openai": ["gpt-4.1-mini", "gpt-4.1", "gpt-4o", "gpt-4o-mini"],
@@ -25,9 +25,9 @@ PROVIDER_MODELS = {
 async def pipeline_form(request: Request):
     toc_files = sorted(TOC_DIR.glob("*.json")) if TOC_DIR.exists() else []
     try:
-        ollama_models = [m["name"] for m in ollama.list_models()]
+        ollama_models = ollama.model_names()
     except Exception:
-        ollama_models = []
+        ollama_models = [ollama.DEFAULT_MODEL]
 
     return templates.TemplateResponse("pipeline.html", {
         "request": request,
@@ -35,13 +35,14 @@ async def pipeline_form(request: Request):
         "ollama_models": ollama_models,
         "provider_models": {**PROVIDER_MODELS, "ollama": ollama_models},
         "ollama_ok": ollama.is_running(),
+        "default_model": ollama.DEFAULT_MODEL,
     })
 
 
 @router.get("/models")
 async def get_models():
     try:
-        return {"models": [m["name"] for m in ollama.list_models()]}
+        return {"models": ollama.model_names()}
     except Exception as e:
         return {"models": [], "error": str(e)}
 
@@ -50,9 +51,9 @@ async def get_models():
 async def get_provider_models(provider: str):
     if provider == "ollama":
         try:
-            return {"models": [m["name"] for m in ollama.list_models()]}
+            return {"models": ollama.model_names()}
         except Exception:
-            return {"models": []}
+            return {"models": [ollama.DEFAULT_MODEL]}
     return {"models": PROVIDER_MODELS.get(provider, [])}
 
 
@@ -65,7 +66,7 @@ async def run_pipeline(
     topic_description: str = Form(""),
     topic_chapters: int = Form(5),
     provider: str = Form("ollama"),
-    model: str = Form(...),
+    model: str = Form(ollama.DEFAULT_MODEL),
     language: str = Form("ko"),
     words: str = Form("3000-5000"),
     test_mode: bool = Form(False),

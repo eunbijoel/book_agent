@@ -39,9 +39,9 @@ def create_app() -> FastAPI:
         from web.services import ollama
 
         try:
-            ollama_models = [m["name"] for m in ollama.list_models()]
+            ollama_models = ollama.model_names()
         except Exception:
-            ollama_models = []
+            ollama_models = [ollama.DEFAULT_MODEL]
 
         provider_models = {
             **pipeline.PROVIDER_MODELS,
@@ -56,6 +56,7 @@ def create_app() -> FastAPI:
             "jobs": get_all_jobs(),
             "ollama_ok": ollama.is_running(),
             "provider_models": provider_models,
+            "default_model": ollama.DEFAULT_MODEL,
         })
 
     return app
