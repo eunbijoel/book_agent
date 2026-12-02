@@ -7,7 +7,8 @@
 
 [Library: 생성된 책 모아보기](https://eunbijoel.github.io/book_agent/)
 
-브라우저: http://127.0.0.1:8080
+브라우저: [http://127.0.0.1:8090](http://127.0.0.1:8090)  
+(서버의 8080은 다른 서비스가 사용 중이므로 Book Agent는 **8090** 사용)
 
 ## 프로젝트 구조
 
@@ -51,19 +52,20 @@ book_agent/
 
 ```bash
 pip install -e ".[web]"
-uvicorn web.app:app --reload --port 8080
+uvicorn web.app:app --reload --host 127.0.0.1 --port 8090
 ```
 
-브라우저에서 `http://localhost:8080` 접속:
+브라우저에서 `http://127.0.0.1:8090` 접속:
 
-| 페이지                                   | 기능                            |
-| ------------------------------------- | ----------------------------- |
-| **Dashboard** `/`                     | TOC 수, 생성된 책 수, 실행 중 작업 현황    |
-| **TOC 관리** `/toc/`                    | 목차 생성·수정·삭제, 챕터 동적 추가/제거      |
-| **Pipeline** `/pipeline/`             | 프로바이더·모델·TOC 선택 후 책 생성 |
-| **작업 로그** `/pipeline/job/{id}`        | WebSocket 실시간 로그         |
-| **Outputs** `/outputs/`               | 생성된 책 조회·삭제                   |
-| **Reader** `/reader/{slug}/{chapter}` | 챕터별 읽기     |
+
+| 페이지                                   | 기능                         |
+| ------------------------------------- | -------------------------- |
+| **Dashboard** `/`                     | TOC 수, 생성된 책 수, 실행 중 작업 현황 |
+| **TOC 관리** `/toc/`                    | 목차 생성·수정·삭제, 챕터 동적 추가/제거   |
+| **Pipeline** `/pipeline/`             | 프로바이더·모델·TOC 선택 후 책 생성     |
+| **작업 로그** `/pipeline/job/{id}`        | WebSocket 실시간 로그           |
+| **Outputs** `/outputs/`               | 생성된 책 조회·삭제                |
+| **Reader** `/reader/{slug}/{chapter}` | 챕터별 읽기                     |
 
 
 ### 2. CLI
@@ -105,7 +107,7 @@ graph LR
         EVAL["evaluations"]
     end
 
-    subgraph WEB["web/ :8080"]
+    subgraph WEB["web/ :8090"]
         DASH["Dashboard"]
     end
 
@@ -121,8 +123,12 @@ graph LR
     CH --> DASH
     CH --> LIB --> GHP
 ```
-### Book Writing Agent 실행 페이지 
-<img width="1207" height="791" alt="image" src="https://github.com/user-attachments/assets/ac1291db-901c-45f3-91ca-f9fe65b5e3e4" />
+
+
+
+### Book Writing Agent 실행 페이지
+
+
 
 ---
 
@@ -132,26 +138,31 @@ graph LR
 [기획] → [조사] → [작성] → [검토] ⇄ [작성] → [편집] → [평가] ⇄ [작성] → 챕터 완료
 ```
 
-| 에이전트 | 역할 | 파일 |
-|----------|------|------|
-| Planning | 챕터 설계, 톤·구조 | `agent/agents/planning_agent.py` |
-| Research | 사실·배경 수집 | `agent/agents/research_agent.py` |
-| Writing | 초고 작성 | `agent/agents/writing_agent.py` |
-| Reviewer | 사실·일관성 검토 | `agent/agents/reviewer_agent.py` |
-| Editor | 문체 다듬기 | `agent/agents/editor_agent.py` |
+
+| 에이전트      | 역할                    | 파일                                |
+| --------- | --------------------- | --------------------------------- |
+| Planning  | 챕터 설계, 톤·구조           | `agent/agents/planning_agent.py`  |
+| Research  | 사실·배경 수집              | `agent/agents/research_agent.py`  |
+| Writing   | 초고 작성                 | `agent/agents/writing_agent.py`   |
+| Reviewer  | 사실·일관성 검토             | `agent/agents/reviewer_agent.py`  |
+| Editor    | 문체 다듬기                | `agent/agents/editor_agent.py`    |
 | Evaluator | 0~100점 채점, 55점 미만 재작성 | `agent/agents/evaluator_agent.py` |
 
+
 ---
+
 ## 평가 시스템
 
 URL/파일 입력 시 **소스 충실도(faithfulness)** 평가가 추가됩니다.
 
-| 구분 | 내용 |
-|------|------|
+
+| 구분         | 내용                                                                            |
+| ---------- | ----------------------------------------------------------------------------- |
 | **LLM 품질** | G-Eval 스타일 6차원 (content, coherence, coverage, clarity, engagement, relevance) |
-| **정량 메트릭** | 목표 단어수 비율, TTR, 5-gram 반복률 |
-| **소스 충실도** | URL/파일 입력 시 — 환각·누락·핵심 포인트 커버리지 |
-| **최종 점수** | LLM 70% + 정량 보정 30% |
+| **정량 메트릭** | 목표 단어수 비율, TTR, 5-gram 반복률                                                    |
+| **소스 충실도** | URL/파일 입력 시 — 환각·누락·핵심 포인트 커버리지                                               |
+| **최종 점수**  | LLM 70% + 정량 보정 30%                                                           |
+
 
 상세 근거: `docs/evaluation_criteria_research.md`
 
@@ -159,19 +170,22 @@ URL/파일 입력 시 **소스 충실도(faithfulness)** 평가가 추가됩니�
 
 **조건:** 반도체 AI 어시스턴트 HTML 입력 · 3챕터 · 챕터당 2,000단어 목표 · 한국어 (2026-06-16)  
 
-| 지표 | Gemini 2.5 Flash | DeepSeek-Coder-V2 | Claude Sonnet 4.6 |
-|------|:----------------:|:-----------------:|:-----------------:|
-| **품질 점수** | **91.2** | 80.3 | 76.7 |
-| **소스 충실도** | 4.6 | **89.1** | 5.0 |
-| **총 단어 수** | **8,912** | 1,117 | 2,916 |
-| **목표 달성률** | 149% | 18.6% | 48.6% |
-| **생성 시간** | **25.5분** | 59.5분 | 42.8분 |
+
+| 지표         | Gemini 2.5 Flash | DeepSeek-Coder-V2 | Claude Sonnet 4.6 |
+| ---------- | ---------------- | ----------------- | ----------------- |
+| **품질 점수**  | **91.2**         | 80.3              | 76.7              |
+| **소스 충실도** | 4.6              | **89.1**          | 5.0               |
+| **총 단어 수** | **8,912**        | 1,117             | 2,916             |
+| **목표 달성률** | 149%             | 18.6%             | 48.6%             |
+| **생성 시간**  | **25.5분**        | 59.5분             | 42.8분             |
+
 
 **요약**
 
 - Cloud API(Gemini, Claude)는 **글 품질은 높지만** 짧은 HTML 소스를 거의 반영하지 않음 (충실도 ~5).
 - 로컬 **DeepSeek** 소스 충실도가 높았으나 **분량·속도**가 크게 부족.
 - Ollama 대형 모델 3종은 **구조화 JSON·한국어 Planning**에서 실패 — 로컬은 DeepSeek-Coder-V2 실용적.
+
 ---
 
 ## 참고
