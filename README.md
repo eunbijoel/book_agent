@@ -8,7 +8,6 @@
 [Library: 생성된 책 모아보기](https://eunbijoel.github.io/book_agent/)
 
 브라우저: [http://127.0.0.1:8090](http://127.0.0.1:8090)  
-(서버의 8080은 다른 서비스가 사용 중이므로 Book Agent는 **8090** 사용)
 
 ## 프로젝트 구조
 
